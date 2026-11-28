@@ -1,0 +1,6 @@
+duvida nao desenvolva nada ainda: mudei o nome do sistema para Tribe AI  com o conceito de ser o sistema operacional das tribos potencializado com AI
+nesse contexto de escalar multi tribo , hoje ja temos uma iniciativa chamada reusable ai que  na pratica é um repo no git que funciona como um marktplace instalado no vscode  de plugins para AI do banco tando que por exmplo o harness oficial de downstream esta é  disponibilizado atraves dele no vscode.
+
+considerando isso, estou pensando em controlar o canal e criar o conceito de tribe store nela permitiria adicionar marktplaces igual o vscode seguindo o mesmo padrao do vscode em estrutura de arquivos e guide lines porque a grande sacada pra mim seria ja integrar o reusable e poder oferecer todos os plugins presentes la para instalacao e uso chat assitente do tribe 
+
+mas eu nao sei qual formato eu teria que aceitar para adicionar o mkt place reusable ia nem como funciona essa logica

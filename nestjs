@@ -1,0 +1,58 @@
+1. Estrutura
+
+Um módulo por domínio: organizacao (tribos, clusters, squads), acesso (perfis, menus), contas, fontes, upstream, levantamento, agentes (chat, Copilot), exportacao, vaults e, no futuro, store.
+Cada módulo segue Controller → Service → Repository. O controller só recebe e devolve dados, a regra de negócio fica no service e o SQL fica no repository.
+compartilhado/ continua como código puro, sem Nest, para o front e o back seguirem usando o mesmo código.
+
+2. Contratos e validação
+
+DTO de entrada e de saída para toda rota, validado com ValidationPipe (whitelist: true, forbidNonWhitelisted: true).
+Os tipos de domínio ficam em interfaces e os DTOs não vazam para dentro dos services.
+As rotas e os JSONs de resposta não mudam (/api/...), para o front não quebrar.
+
+3. Segurança, traduzindo o que a ponte já faz
+
+AuthGuard para a sessão por cookie, CsrfGuard em todo POST/PUT/DELETE, e PapelGuard e MenuGuard com decorators @Papel() e @Menu('organizacao'), no lugar das opções do app.rota.
+Servidor só em loopback, limite de payload por rota, credenciais só no servidor e nenhum segredo em log.
+Um ExceptionFilter global, para o erro sair sempre no mesmo formato e sem stack trace para o cliente.
+
+4. Dados
+
+Continuar com node:sqlite e as migrações .sql numeradas, sem ORM, para não aumentar dependência.
+O repositório é injetado por token (REPOSITORIO), para poder trocar SQLite por Postgres num serviço central sem mexer nos services.
+
+5. Copilot SDK
+
+Fica isolado num CopilotProvider (adapter) com uma interface Agente, uma implementação real e uma simulada, como o falso.mjs de hoje.
+Permissões (decidirPermissao) e servidores MCP ficam num service próprio, testável sem rede.
+
+6. Configuração
+
+ConfigModule com schema validado na subida. Se faltar variável, falha logo com mensagem clara.
+Nada de process.env espalhado pelo código.
+
+7. Qualidade de código
+
+TypeScript com strict: true e proibição de any.
+ESLint com eslint-plugin-jsdoc exigindo TSDoc em classes e métodos públicos, e Prettier.
+Nomes de domínio em português, como hoje, e código técnico do Nest em inglês. Uma regra só, aplicada em tudo.
+Funções pequenas e sem lógica dentro dos decorators.
+
+8. Testes
+
+Unitários com Jest para os services, usando o repositório em memória.
+Testes e2e da API com o Nest Testing mais supertest.
+Os Playwright atuais (52) precisam passar sem nenhuma alteração. É essa a prova de que a migração não quebrou nada.
+
+9. Documentação
+
+Swagger via @nestjs/swagger com introspectComments.
+Compodoc para a documentação interna.
+Registro de decisões em .build/DECISOES.md, como hoje.
+
+10. Migração e entrega
+
+Migrar um módulo por vez, começando pelo mais simples (perfis), e rodar a suíte inteira a cada passo.
+Teste de contrato comparando a resposta da ponte antiga com a nova, rota a rota.
+Build final com esbuild gerando um único .mjs, para manter o formato de 2 e 5 arquivos e o runtime do Copilot embutido.
+Escopo fechado: nada fora do pedido muda, nenhuma dependência além do Nest e do validador, e nada de push.
